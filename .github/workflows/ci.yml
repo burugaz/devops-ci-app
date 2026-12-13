@@ -63,6 +63,7 @@ jobs:
       - name: Build image
         run: docker build --tag "devops-ci-app:${GITHUB_SHA}" .
       - name: Smoke-test container
+        id: smoke
         run: |
           set -euo pipefail
           cleanup() {
@@ -107,3 +108,19 @@ jobs:
         run: |
           docker push "${IMAGE_NAME}:${GITHUB_SHA}"
           docker push "${IMAGE_NAME}:latest"
+      - name: Save tested image if GHCR refuses the upload
+        if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.smoke.outcome == 'success'
+        run: |
+          set -euo pipefail
+          docker save "${IMAGE_NAME}:${GITHUB_SHA}" | gzip > image.tar.gz
+          sha256sum image.tar.gz > image.tar.gz.sha256
+      - name: Upload recovery archive
+        if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.smoke.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: devops-ci-app-${{ github.sha }}
+          path: |
+            image.tar.gz
+            image.tar.gz.sha256
+          retention-days: 7
+          if-no-files-found: error
