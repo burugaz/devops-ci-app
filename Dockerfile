@@ -9,4 +9,4 @@ COPY app/ ./app/
 USER app
 EXPOSE 5000
 # Import the Flask instance from the app.app module.
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--access-logfile", "-", "app.app:app"]
+CMD ["gunicorn", "--no-control-socket", "--bind", "0.0.0.0:5000", "--access-logfile", "-", "app.app:app"]
