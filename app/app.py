@@ -5,8 +5,8 @@ def create_app():
     application = Flask(__name__)
     @application.get("/health")
     def health():
-        """Возвращает результат простой проверки жизнеспособности."""
-        return jsonify(status="unhealthy")
+        """Возвращает статус ok для проверки жизнеспособности."""
+        return jsonify(status="ok")
     @application.get("/")
     def index():
         """Возвращает сведения о службе."""
